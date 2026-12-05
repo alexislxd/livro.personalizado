@@ -68,14 +68,6 @@ footer{text-align:center;font-size:.85rem;color:var(--mut);padding:6px 0 30px}
 .sub,.tot{display:flex;justify-content:space-between;padding:10px 4px 0;font-weight:800;color:var(--mut)}
 .tot{border-top:2px solid var(--ink);margin-top:6px;padding-top:12px;color:var(--ink);font-size:1.05rem}
 .rec{font:400 1.55rem/1.15 "Bagel Fat One","Arial Rounded MT Bold",system-ui,sans-serif;color:var(--ink);margin:6px 0 4px}
-.pop{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(59,22,48,.74)}
-.pop.on{display:flex}
-.pbox{position:relative;width:100%;max-width:400px;max-height:100%;overflow:auto;background:#fff;border:3px solid var(--pk);border-radius:26px;padding:26px 20px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4)}
-.pbox h3{font-size:1.5rem}.pbox .it{text-align:left;margin:10px 0 4px}
-.pbox .it li{padding:7px 0;font-weight:700;font-size:.95rem;gap:10px}
-.pbox .it li:before{content:"✓";flex:none;width:22px;height:22px;border-radius:50%;background:var(--pk);color:#fff;text-align:center;line-height:22px;font-size:.8rem}
-.px{position:absolute;top:6px;right:8px;width:44px;height:44px;border:0;background:none;font-size:1.7rem;color:var(--mut);cursor:pointer}
-.pno{display:inline-block;background:none;border:0;color:var(--mut);font:700 .9rem Nunito,sans-serif;text-decoration:underline;cursor:pointer;padding:12px}
 </style>
 <script>
   window.pixelId = "lt_px_e2737c0a91f2";
@@ -182,54 +174,5 @@ footer{text-align:center;font-size:.85rem;color:var(--mut);padding:6px 0 30px}
 <script>
 var CHECKOUT_URL="https://pay.wiapy.com/F1Q2hZZyzVGk";
 document.querySelectorAll(".buy").forEach(function(a){a.href=CHECKOUT_URL});
-</script>
-<div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="ptit" hidden>
-<div class="pbox">
-<button class="px" type="button" aria-label="Fechar" data-close>×</button>
-<span class="eye">ESPERA! ANTES DE SAIR</span>
-<h3 id="ptit">Leve o <mark>Kit Essencial</mark> por um preço especial</h3>
-<p class="m" style="margin-bottom:4px">Uma oferta só para você, válida apenas agora:</p>
-<ul class="it">
-<li>5 cenários para brincar</li>
-<li>Mais de 40 roupinhas e acessórios</li>
-<li>Molde do boneco com o rostinho dela</li>
-<li>Passo a passo ilustrado</li>
-<li>Arquivos A4 prontos para imprimir</li>
-</ul>
-<p class="m" style="margin:10px 0 0"><s>De R$ 97</s> por apenas</p>
-<div class="price"><small>R$</small>19,90</div>
-<p class="m" style="font-size:.85rem;margin:4px 0 0">Pagamento único · acesso imediato · 7 dias de garantia</p>
-<a class="btn" id="pbuy" href="#oferta">QUERO O KIT POR R$ 19,90</a>
-<button class="pno" type="button" data-close>Não, obrigada</button>
-</div></div>
-<script>
-var POPUP_URL="https://pay.wiapy.com/ZFcG2ZwBwk";
-(function(){
-var pop=document.getElementById("pop"),buy=document.getElementById("pbuy"),done=false,last=null,idle,hid=0,t0=Date.now();
-try{if(sessionStorage.getItem("popSeen"))done=true}catch(e){}
-if(POPUP_URL){buy.href=POPUP_URL}else{buy.addEventListener("click",close)}
-document.querySelectorAll(".buy").forEach(function(b){b.addEventListener("click",function(){done=true})});
-function open(){if(done)return;done=true;try{sessionStorage.setItem("popSeen","1")}catch(e){}
-last=document.activeElement;pop.hidden=false;pop.classList.add("on");document.body.style.overflow="hidden";buy.focus({preventScroll:true})}
-function close(){pop.classList.remove("on");pop.hidden=true;document.body.style.overflow="";if(last&&last.focus)last.focus({preventScroll:true})}
-pop.addEventListener("click",function(e){if(e.target===pop||e.target.hasAttribute("data-close"))close()});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&pop.classList.contains("on"))close()});
-/* computador: mouse saindo pelo topo */
-document.addEventListener("mouseout",function(e){if(!e.relatedTarget&&e.clientY<=0)open()});
-/* celular 1: rolagem rápida para cima */
-var y=window.scrollY,t=Date.now();
-window.addEventListener("scroll",function(){
-var ny=window.scrollY,n=Date.now(),dy=y-ny,dt=n-t||1;
-var depth=ny/Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
-if(dy>0&&dy/dt>1.2&&depth>.25)open();
-y=ny;t=n;resetIdle()},{passive:true});
-/* celular 2: trocou de app/aba e voltou */
-document.addEventListener("visibilitychange",function(){
-if(document.hidden){hid=Date.now()-t0>8000?1:0}else if(hid){hid=0;open()}});
-/* celular 3: parada por 45 segundos */
-function resetIdle(){clearTimeout(idle);idle=setTimeout(open,45000)}
-["touchstart","touchmove","click"].forEach(function(ev){document.addEventListener(ev,resetIdle,{passive:true})});
-resetIdle();
-})();
 </script>
 </body></html>
