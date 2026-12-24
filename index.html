@@ -52,6 +52,7 @@ input:focus{border-color:var(--pk)}
 .obs{margin:4px 0 0}.obs label{display:block;font-weight:800;margin-bottom:6px}.obs small{color:var(--mut);font-weight:400}
 textarea{width:100%;min-height:96px;resize:vertical;font:400 1rem Nunito,sans-serif;color:var(--ink);padding:14px 16px;border:2px solid var(--line);border-radius:16px;background:#fff;outline:none}textarea:focus{border-color:var(--pk)}
 @media(prefers-reduced-motion:reduce){.step,.spin{animation:none}}
+.later{display:block;width:100%;margin-top:14px;padding:12px 8px;background:none;border:0;color:var(--pkd);font:800 1rem Nunito,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 </style><script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init','1002744869541272');fbq('track','PageView');
@@ -109,11 +110,13 @@ fbq('init','1002744869541272');fbq('track','PageView');
 <input type="file" id="foto" accept="image/*" hidden></label>
 <label class="ok"><input type="checkbox" id="aceite"><span>Sou a mãe, o pai ou responsável e autorizo o uso desta foto só para criar o livro. Ela será apagada depois da entrega.</span></label>
 <div class="err" id="e3"></div><button class="btn" data-next>Continuar</button>
+<button class="later" id="later" type="button">Não tenho a foto agora, envio depois pelo WhatsApp</button>
 </section>
 
 <section class="step" data-s="6">
 <h1>Onde enviamos o livro?</h1><p class="sub">Você recebe o livro pronto no seu WhatsApp.</p>
 <input type="tel" id="zap" placeholder="(11) 99999-9999" inputmode="numeric" maxlength="15" autocomplete="tel">
+<p class="ok" style="margin-top:12px;display:block">Ao continuar, você aceita receber mensagens no WhatsApp sobre o livro da sua filha.</p>
 <div class="err" id="e4"></div><button class="btn" data-next>Ver o livro dela</button>
 </section>
 
@@ -122,7 +125,7 @@ fbq('init','1002744869541272');fbq('track','PageView');
 </section>
 
 <section class="step" data-s="8">
-<h1 id="fin">O livro está pronto para ser criado!</h1><p class="sub">Confira os dados e finalize para receber no WhatsApp.</p>
+<h1 id="fin">O livro está pronto para ser criado!</h1><p class="sub" id="fsub">Confira os dados e finalize para receber no WhatsApp.</p>
 <div class="sum" id="sum"></div>
 <div class="obs"><label for="obs">Quer pedir mais alguma coisa? <small>(opcional)</small></label><textarea id="obs" maxlength="300" placeholder="Ex.: ela ama o cachorrinho Thor, faz aniversário dia 20, gostaria de um vestido azul…"></textarea></div>
 <a class="btn" id="pay" href="#" style="text-align:center;text-decoration:none">Finalizar e receber o livro</a>
@@ -132,7 +135,7 @@ fbq('init','1002744869541272');fbq('track','PageView');
 <script>
 // ===== CONFIGURAÇÃO =====
 var CHECKOUT_URL="https://pay.lowify.com.br/checkout?product_id=NpiSoJ"; // link de pagamento
-var WEBHOOK_URL="";  // URL que vai receber nome, idade, tema, whatsapp e foto (POST). Vazio = não envia.
+var WEBHOOK_URL="https://hook.us2.make.com/pqz9ltjhxpo5jyuonkkdlupdfans6vri";  // URL que vai receber nome, idade, tema, whatsapp e foto (POST). Vazio = não envia.
 var IDADES=["2 a 3 anos","4 a 5 anos","6 a 7 anos","8 a 10 anos"];
 var TEMAS=[["👑","Princesas"],["🦄","Unicórnios"],["🧜‍♀️","Sereias"],["🧚","Fadas"],["👗","Moda e passarela"],["🎡","Parque de diversões"]];
 var CORES=[["#f2579a","Rosa"],["#9b5de5","Roxo"],["#3a86ff","Azul"],["#ffbe0b","Amarelo"]];
@@ -146,15 +149,17 @@ var D={},cur=-1,TOTAL=7,steps=document.querySelectorAll(".step"),$=function(i){r
 function go(n){cur=n;if(EVT[n])track(EVT[n]);if(n===8){track("quiz_completo");track("Lead",1)}steps.forEach(function(s){s.classList.toggle("on",+s.dataset.s===n)});
  $("top").classList.toggle("hide",n<0);$("bar").style.width=Math.max(0,Math.min(n,TOTAL))/TOTAL*100+"%";
  $("back").style.visibility=(n>=0&&n<7)?"visible":"hidden";window.scrollTo(0,0)}
+var PICKLOCK=false;
 function pick(box,arr,key,cls,render){arr.forEach(function(v){var b=document.createElement("button");b.type="button";b.className=cls;b.innerHTML=render(v);
- b.onclick=function(){box.querySelectorAll("."+cls).forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");D[key]=Array.isArray(v)?v[1]:v;setTimeout(function(){go(cur+1)},260)};box.appendChild(b)})}
+ b.onclick=function(){if(PICKLOCK)return;PICKLOCK=true;var at=cur;box.querySelectorAll("."+cls).forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");D[key]=Array.isArray(v)?v[1]:v;setTimeout(function(){PICKLOCK=false;if(cur===at)go(at+1)},260)};box.appendChild(b)})}
 pick($("idades"),IDADES,"idade","chip",function(v){return v});
 pick($("cores"),CORES,"cor","th",function(v){return '<b><svg width="46" height="42" viewBox="0 0 24 22" aria-hidden="true"><path fill="'+v[0]+'" d="M12 21.2 3.2 12.6A6 6 0 0 1 11.7 4.1l.3.3.3-.3a6 6 0 0 1 8.5 8.5z"/></svg></b><span>'+v[1]+"</span>"});
 pick($("bichos"),BICHOS,"bicho","th",function(v){return "<b>"+v[0]+"</b><span>"+v[1]+"</span>"});
 pick($("temas"),TEMAS,"tema","th",function(v){return "<b>"+v[0]+"</b><span>"+v[1]+"</span>"});
 $("back").onclick=function(){go(cur-1)};
 $("start").onclick=function(){track("quiz_inicio");go(0)};
-$("foto").onchange=function(e){var f=e.target.files[0];if(!f)return;D.file=f;$("prev").src=URL.createObjectURL(f);$("up").classList.add("has");$("e3").textContent=""};
+$("later").onclick=function(){D.file=null;D.depois=true;track("foto_depois");go(6)};
+$("foto").onchange=function(e){var f=e.target.files[0];if(!f)return;D.file=f;D.depois=false;$("prev").src=URL.createObjectURL(f);$("up").classList.add("has");$("e3").textContent=""};
 $("zap").oninput=function(e){var v=e.target.value.replace(/\D/g,"").slice(0,11);
  e.target.value=v.length>6?"("+v.slice(0,2)+") "+v.slice(2,7)+"-"+v.slice(7):v.length>2?"("+v.slice(0,2)+") "+v.slice(2):v};
 function esc(t){var d=document.createElement("div");d.textContent=t;return d.innerHTML}
@@ -165,10 +170,15 @@ document.querySelectorAll("[data-next]").forEach(function(b){b.onclick=function(
 function finish(){go(7);var t=["Criando a boneca da "+D.nome+"…","Escolhendo as roupas do tema "+D.tema+"…","Montando o livro…"],i=0;$("ltxt").textContent=t[0];
  var iv=setInterval(function(){i++;if(i<t.length)$("ltxt").textContent=t[i]},900);
  send().catch(function(){}).then(function(){setTimeout(function(){clearInterval(iv);show()},2700)})}
-function send(){if(!WEBHOOK_URL)return Promise.resolve();var f=new FormData();f.append("nome",D.nome);f.append("idade",D.idade);f.append("tema",D.tema);f.append("cor",D.cor);f.append("bichinho",D.bicho);f.append("whatsapp",D.zap);f.append("foto",D.file);
- return fetch(WEBHOOK_URL,{method:"POST",body:f})}
-function show(){$("fin").textContent="O livro da "+D.nome+" está pronto para ser criado!";
- $("sum").innerHTML=[["Nome",D.nome],["Idade",D.idade],["Tema",D.tema],["Cor favorita",D.cor],["Bichinho",D.bicho],["Entrega","WhatsApp "+D.zap]].map(function(r){return "<div><span>"+r[0]+"</span><b>"+esc(r[1])+"</b></div>"}).join("");
- $("pay").onclick=function(e){track("InitiateCheckout",1);var o=$("obs").value.trim();if(!o||!WEBHOOK_URL)return;e.preventDefault();var u=this.href,f=new FormData();f.append("tipo","observacao");f.append("whatsapp",D.zap);f.append("nome",D.nome);f.append("observacao",o);var go=function(){location.href=u};fetch(WEBHOOK_URL,{method:"POST",body:f}).then(go,go)};
+function shrink(file){return new Promise(function(ok){try{var im=new Image(),u=URL.createObjectURL(file);im.onload=function(){try{var m=1600,r=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(function(b){URL.revokeObjectURL(u);ok(b&&b.size<file.size?b:file)},"image/jpeg",.85)}catch(e){ok(file)}};im.onerror=function(){ok(file)};im.src=u}catch(e){ok(file)}})}
+function adTags(f){var q=new URLSearchParams(location.search);["utm_source","utm_medium","utm_campaign","utm_content","utm_term","fbclid"].forEach(function(k){f.append(k,q.get(k)||"-")});f.append("sid",SID)}
+function send(){if(!WEBHOOK_URL)return Promise.resolve();var f=new FormData();f.append("tipo","cadastro");f.append("nome",D.nome);f.append("idade",D.idade);f.append("tema",D.tema);f.append("cor",D.cor);f.append("bichinho",D.bicho);f.append("whatsapp",D.zap);f.append("consentimento_whatsapp","sim");f.append("foto_depois",D.depois?"sim":"nao");adTags(f);
+ var up=D.file?shrink(D.file).then(function(b){f.append("foto",b,"foto-"+D.nome.replace(/[^a-z0-9]/gi,"_")+".jpg")}):Promise.resolve();
+ return up.then(function(){return Promise.race([fetch(WEBHOOK_URL,{method:"POST",body:f,mode:"no-cors"}),new Promise(function(r){setTimeout(r,9000)})])})}
+function show(){if(D.depois)$("fsub").textContent="Confira os dados e finalize. Depois do pagamento, vamos te chamar no WhatsApp para você enviar a foto dela.";
+ $("fin").textContent="O livro da "+D.nome+" está pronto para ser criado!";
+ $("sum").innerHTML=[["Nome",D.nome],["Idade",D.idade],["Tema",D.tema],["Cor favorita",D.cor],["Bichinho",D.bicho],["Foto",D.depois?"Envio depois pelo WhatsApp":"Enviada"],["Entrega","WhatsApp "+D.zap]].map(function(r){return "<div><span>"+r[0]+"</span><b>"+esc(r[1])+"</b></div>"}).join("");
+ $("pay").textContent="Quero o livro personalizado da "+D.nome;
+ $("pay").onclick=function(e){track("InitiateCheckout",1);var o=$("obs").value.trim();if(!o||!WEBHOOK_URL)return;e.preventDefault();var u=this.href,f=new FormData();f.append("tipo","observacao");f.append("whatsapp",D.zap);f.append("nome",D.nome);f.append("observacao",o);adTags(f);var go=function(){location.href=u};fetch(WEBHOOK_URL,{method:"POST",body:f,mode:"no-cors"}).then(go,go);setTimeout(go,2500)};
  var q=location.search.replace(/^\?/,"");$("pay").href=CHECKOUT_URL+(q?(CHECKOUT_URL.indexOf("?")>-1?"&":"?")+q:"");go(8);$("bar").style.width="100%"}
 </script></body></html>
